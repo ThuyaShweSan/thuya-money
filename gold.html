@@ -3,37 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gold vs US Dollar</title>
+<title>GOLD vs USD</title>
 <style>
-body{font-family:sans-serif;background:#0b0b18;color:#fff;margin:0;padding:16px}
-.card{background:#19192e;border-radius:18px;padding:18px;margin:14px 0}
-.big{font-size:34px;font-weight:bold;color:#ffd54a}
-.row{display:flex;justify-content:space-between;font-size:22px;margin:10px 0}
+body{font-family:sans-serif;background:#070714;color:#fff;margin:0;padding:14px}
+.back{display:inline-block;background:#1b1b33;color:#fff;text-decoration:none;padding:16px 24px;border-radius:16px;font-size:22px;margin-bottom:14px}
+.title{background:linear-gradient(90deg,#b8860b,#ffd700);color:#111;padding:20px;border-radius:20px;font-size:28px;font-weight:bold;margin-bottom:14px}
+.card{background:#15152b;border:1px solid #33335c;border-radius:22px;padding:20px;margin:14px 0;font-size:21px;line-height:1.6}
+.gold{background:linear-gradient(135deg,#4a3a00,#8a6d00);text-align:center;border-color:#ffd700}
+.price{font-size:52px;font-weight:bold;color:#ffe600}
+.row{display:flex;justify-content:space-between;margin:12px 0}
+.bar{height:18px;background:#2b2b47;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0}
+.green{background:#58c94d}.red{background:#ff3b30}
 small{color:#aaa}
-a{color:#ffd54a}
 </style>
 </head>
 <body>
-<a href="./">← ပြန်</a>
-<div class="card">
-<div>🥇 Gold vs US Dollar</div>
-<div class="big" id="price">...</div>
-<div id="status">စစ်နေတယ်...</div>
-<small>XAUUSD ဈေးနဲ့ နီးစပ်တဲ့ PAXG/USDT ဈေး</small>
+<a class="back" href="./">← ပြန်ထွက်</a>
+<div class="title">🥇 GOLD vs USD</div>
+
+<div class="card gold">
+<div>ရွှေ ဈေး</div>
+<div class="price" id="price">...</div>
+<div id="pivot">Pivot ...</div>
+<small>XAUUSD နဲ့ နီးစပ်တဲ့ PAXG/USDT</small>
 </div>
+
+<div class="card" id="status">စစ်နေတယ်...</div>
+
 <div class="card">
-<div class="row"><span>📅 D1 RSI</span><b id="d1">...</b></div>
-<div class="row"><span>📊 H4 RSI</span><b id="h4">...</b></div>
-<div class="row"><span>⏱️ M15 RSI</span><b id="m15">...</b></div>
+<div>📅 D1 လမ်းကြောင်း</div>
+<div class="row"><span id="d1dir">...</span><span id="d1">RSI ...</span></div>
+</div>
+
+<div class="card">
+<div>📊 H4 အခွင့်အရေး</div>
+<div class="row"><span>RSI</span><b id="h4">...</b></div>
+<div class="row"><span>🟢 အတက် အား</span><span id="up">...</span></div>
+<div class="bar"><div class="fill green" id="upbar"></div></div>
+<div class="row"><span>🔴 အကျ အား</span><span id="down">...</span></div>
+<div class="bar"><div class="fill red" id="downbar"></div></div>
 <small id="time"></small>
 </div>
+
+<div class="card">
+<div class="row"><span>⏱️ M15 RSI</span><b id="m15">...</b></div>
+</div>
+
 <script>
 function market(){
  const n=new Date(),d=n.getUTCDay(),h=n.getUTCHours();
- let open=true;
- if(d===6)open=false;
- if(d===0&&h<22)open=false;
- if(d===5&&h>=21)open=false;
+ let open=!(d===6||(d===0&&h<22)||(d===5&&h>=21));
  let cut=Date.now();
  if(!open){
   let x=new Date(n);
@@ -46,10 +66,7 @@ function market(){
 }
 function rsi(c){
  let g=0,l=0;
- for(let i=1;i<=14;i++){
-  let d=c[i]-c[i-1];
-  if(d>0)g+=d;else l-=d;
- }
+ for(let i=1;i<=14;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else l-=d;}
  g/=14;l/=14;
  for(let i=15;i<c.length;i++){
   let d=c[i]-c[i-1];
@@ -58,25 +75,40 @@ function rsi(c){
  }
  return l===0?100:100-100/(1+g/l);
 }
-async function load(id,interval,cut){
+async function get(interval,cut){
  let u="https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval="+interval+"&limit=200";
  let a=await(await fetch(u)).json();
- a=a.filter(x=>x[0]<cut);
- let c=a.map(x=>parseFloat(x[4]));
- document.getElementById(id).textContent=Math.round(rsi(c));
- return c[c.length-1];
+ return a.filter(x=>x[0]<cut);
 }
 async function run(){
  try{
   let m=market();
-  let p=await load("m15","15m",m.cut);
-  await load("h4","4h",m.cut);
-  await load("d1","1d",m.cut);
-  document.getElementById("price").textContent="$"+p.toFixed(2);
-  document.getElementById("status").textContent=
-   m.open?"🟢 Market ဖွင့်ထားတယ်":"🔴 Market ပိတ်ထားတယ် - RSI ရပ်ထားတယ်";
-  document.getElementById("time").textContent=
-   "နောက်ဆုံး စစ်: "+new Date().toLocaleTimeString();
+  let d1a=await get("1d",m.cut);
+  let h4a=await get("4h",m.cut);
+  let m15a=await get("15m",m.cut);
+  let close=a=>a.map(x=>parseFloat(x[4]));
+  let d1=Math.round(rsi(close(d1a)));
+  let h4=Math.round(rsi(close(h4a)));
+  let m15=Math.round(rsi(close(m15a)));
+  let price=close(m15a).pop();
+  let y=d1a[d1a.length-2];
+  let pivot=(parseFloat(y[2])+parseFloat(y[3])+parseFloat(y[4]))/3;
+
+  priceEl=document.getElementById("price");
+  priceEl.textContent="$"+price.toFixed(2);
+  document.getElementById("pivot").textContent="Pivot $"+pivot.toFixed(2);
+  document.getElementById("d1").textContent="RSI "+d1;
+  document.getElementById("d1dir").textContent=d1>=50?"🟢 အတက် ဘက်":"🔴 အကျ ဘက်";
+  document.getElementById("h4").textContent=h4;
+  document.getElementById("m15").textContent=m15;
+  document.getElementById("up").textContent=h4+"%";
+  document.getElementById("down").textContent=(100-h4)+"%";
+  document.getElementById("upbar").style.width=h4+"%";
+  document.getElementById("downbar").style.width=(100-h4)+"%";
+  document.getElementById("status").innerHTML=m.open?
+   "🚦 🟢 <b>ဈေး ဖွင့်တယ်</b><br>၁ မိနစ် တခါ အသစ် စစ်မယ်":
+   "🚦 🔴 <b>ဈေး ပိတ်တယ်</b><br>စနေ တနင်္ဂနွေ အမှတ် မတွက်ဘူး<br>တနင်္လာ မနက် ၄:၃၀ မှ ကြည့်ပါ";
+  document.getElementById("time").textContent="နောက်ဆုံး စစ်: "+new Date().toLocaleTimeString();
   if(m.open)setTimeout(run,60000);
  }catch(e){
   document.getElementById("status").textContent="ဈေး ယူမရဘူး - Refresh လုပ်";
