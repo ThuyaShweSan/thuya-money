@@ -48,7 +48,7 @@ small{color:#aaa}body{padding-bottom:120px}
 
 <div class="card">
 <div class="row"><span>⏱️ M15 RSI</span><b id="m15">...</b></div>
-</div>
+ <div class="row"><span>UP</span><span id="m15up"></span></div><div class="bar"><div class="fill green" id="m15upbar"></div></div><div class="row"><span>DOWN</span><span id="m15down"></span></div><div class="bar"><div class="fill red" id="m15downbar"></div></div></div>
 
 <script>
 function market(){
@@ -101,8 +101,8 @@ async function run(){
   document.getElementById("d1dir").textContent=d1>=50?"🟢 အတက် ဘက်":"🔴 အကျ ဘက်";
   document.getElementById("h4").textContent=h4;
   document.getElementById("m15").textContent=m15;
-  document.getElementById("up").textContent=h4+"%";
-  document.getElementById("down").textContent=(100-h4)+"%";
+ m15up.textContent=m15+"%";m15down.textContent=100-m15+"%";m15upbar.style.width=m15+"%";m15downbar.style.width=100-m15+"%"; document.getElementById("up").textContent=h4+"%";
+  up.textContent=h4+"%";document.getElementById("down").textContent=(100-h4)+"%";
   document.getElementById("upbar").style.width=h4+"%";
   document.getElementById("downbar").style.width=(100-h4)+"%";
   document.getElementById("status").innerHTML=m.open?
