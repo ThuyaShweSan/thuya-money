@@ -59,7 +59,7 @@ function rsi(c){
  return l===0?100:100-100/(1+g/l);
 }
 async function load(id,interval,cut){
- let u="https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval="+interval+"&limit=200";
+ let u="https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval="+interval+"&limit=200";
  let a=await(await fetch(u)).json();
  a=a.filter(x=>x[0]<cut);
  let c=a.map(x=>parseFloat(x[4]));
