@@ -113,7 +113,23 @@ async function run(){
  }catch(e){
   document.getElementById("status").textContent="ဈေး ယူမရဘူး - Refresh လုပ်";
  }
+}let nb=document.createElement("button");
+nb.textContent="🔔 နိုတီ ဖွင့်";
+nb.style.cssText="position:fixed;bottom:20px;right:20px;padding:14px 18px;font-size:18px;border-radius:30px;border:0;background:#f5c542;color:#000;z-index:99";
+nb.onclick=async()=>{let p=await Notification.requestPermission();alert(p==="granted"?"နိုတီ ဖွင့်ပြီ ✅":"ခွင့်မပြုဘူး ❌")};
+document.body.appendChild(nb);
+function checkNotify(){
+if(!("Notification" in window)||Notification.permission!=="granted")return;
+let u=document.getElementById("up").textContent;
+let d=document.getElementById("down").textContent;
+let us=(u.match(/(\d+)\s*\/\s*6/)||[])[1];
+let ds=(d.match(/(\d+)\s*\/\s*6/)||[])[1];
+let last=+localStorage.getItem("lastNotify")||0;
+if(Date.now()-last<3600000)return;
+if(us>=5){new Notification("🟢 GOLD တက်ဖို့ "+us+"/6",{body:"Trade ဝင်ဖို့ အမှတ် ရောက်ပြီ"});localStorage.setItem("lastNotify",Date.now())}
+else if(ds>=5){new Notification("🔴 GOLD ကျဖို့ "+ds+"/6",{body:"Trade ဝင်ဖို့ အမှတ် ရောက်ပြီ"});localStorage.setItem("lastNotify",Date.now())}
 }
+setInterval(checkNotify,60000);
 run();
 </script>
 </body>
