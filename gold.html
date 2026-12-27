@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THUYA GOLD</title>
+<style>body{background:#0b0b0f;color:#fff;font-family:sans-serif;padding:16px}h1{color:#ffd700;text-align:center}.c{background:#1a1a22;border:1px solid #ffd700;border-radius:14px;padding:16px;margin:12px 0;font-size:22px;text-align:center}button{width:100%;padding:14px;font-size:18px;background:#ffd700;border:0;border-radius:12px;font-weight:bold}</style>
+</head><body>
+<h1>🥇 THUYA GOLD</h1>
+<div id="o">Loading...</div>
+<button onclick="location.reload()">🔄 Refresh</button>
+<script>
+var k=localStorage.getItem('tdkey');
+if(!k){k=prompt('Twelve Data API Key ထည့်ပါ');if(k)localStorage.setItem('tdkey',k)}
+function g(s,i){return fetch('https://api.twelvedata.com/time_series?symbol='+encodeURIComponent(s)+'&interval='+i+'&outputsize=40&apikey='+k).then(function(r){return r.json()}).then(function(j){if(!j.values)throw j.message;return j.values.slice().reverse().map(function(v){return +v.close})})}
+function rsi(c){var G=0,L=0,i=c.length-14,d;while(i!=c.length){d=c[i]-c[i-1];if(d>0)G+=d;else L-=d;i++}return L==0?100:100-100/(1+G/L)}
+function show(t,c){var r=rsi(c),d=document.createElement('div');d.className='c';d.textContent=t+'  RSI '+r.toFixed(0)+'  '+(r>69?'🔴 Overbought':31>r?'🟢 Oversold':'🟡 အလယ်အလတ်');document.getElementById('o').appendChild(d);return r}
+Promise.all([g('XAU/USD','1day'),g('XAU/USD','4h'),g('XAU/USD','15min'),g('EUR/USD','4h'),g('USD/JPY','4h'),g('GBP/USD','4h')]).then(function(a){
+document.getElementById('o').textContent='';
+var p=document.createElement('div');p.className='c';p.textContent='XAU/USD  '+a[2][a[2].length-1].toFixed(2);document.getElementById('o').appendChild(p);
+show('D1',a[0]);show('H4',a[1]);show('M15',a[2]);
+var n=Math.min(a[3].length,a[4].length,a[5].length),c=[],i=0;
+while(i!=n){c.push(50.14348112*Math.pow(a[3][i],-0.576)*Math.pow(a[4][i],0.136)*Math.pow(a[5][i],-0.119));i++}
+var r=show('💵 DXY H4',c);
+var d=document.createElement('div');d.className='c';d.textContent=r>54?'ဒေါ်လာ အားကောင်း ရွှေ ဖိအား':46>r?'ဒေါ်လာ အားနည်း ရွှေ အထောက်အကူ':'ဒေါ်လာ အလယ်အလတ်';document.getElementById('o').appendChild(d);
+}).catch(function(e){document.getElementById('o').textContent='Error: '+e});
+</script>
+</body></html>
