@@ -1,1 +1,88 @@
-github.com/ThuyaShweSan/thuya-money/edit/main/gold.html
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold vs US Dollar</title>
+<style>
+body{font-family:sans-serif;background:#0b0b18;color:#fff;margin:0;padding:16px}
+.card{background:#19192e;border-radius:18px;padding:18px;margin:14px 0}
+.big{font-size:34px;font-weight:bold;color:#ffd54a}
+.row{display:flex;justify-content:space-between;font-size:22px;margin:10px 0}
+small{color:#aaa}
+a{color:#ffd54a}
+</style>
+</head>
+<body>
+<a href="./">← ပြန်</a>
+<div class="card">
+<div>🥇 Gold vs US Dollar</div>
+<div class="big" id="price">...</div>
+<div id="status">စစ်နေတယ်...</div>
+<small>XAUUSD ဈေးနဲ့ နီးစပ်တဲ့ PAXG/USDT ဈေး</small>
+</div>
+<div class="card">
+<div class="row"><span>📅 D1 RSI</span><b id="d1">...</b></div>
+<div class="row"><span>📊 H4 RSI</span><b id="h4">...</b></div>
+<div class="row"><span>⏱️ M15 RSI</span><b id="m15">...</b></div>
+<small id="time"></small>
+</div>
+<script>
+function market(){
+ const n=new Date(),d=n.getUTCDay(),h=n.getUTCHours();
+ let open=true;
+ if(d===6)open=false;
+ if(d===0&&h<22)open=false;
+ if(d===5&&h>=21)open=false;
+ let cut=Date.now();
+ if(!open){
+  let x=new Date(n);
+  while(x.getUTCDay()!==5)x.setUTCDate(x.getUTCDate()-1);
+  x.setUTCHours(21,0,0,0);
+  if(x>n)x.setUTCDate(x.getUTCDate()-7);
+  cut=x.getTime();
+ }
+ return{open,cut};
+}
+function rsi(c){
+ let g=0,l=0;
+ for(let i=1;i<=14;i++){
+  let d=c[i]-c[i-1];
+  if(d>0)g+=d;else l-=d;
+ }
+ g/=14;l/=14;
+ for(let i=15;i<c.length;i++){
+  let d=c[i]-c[i-1];
+  g=(g*13+Math.max(d,0))/14;
+  l=(l*13+Math.max(-d,0))/14;
+ }
+ return l===0?100:100-100/(1+g/l);
+}
+async function load(id,interval,cut){
+ let u="https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval="+interval+"&limit=200";
+ let a=await(await fetch(u)).json();
+ a=a.filter(x=>x[0]<cut);
+ let c=a.map(x=>parseFloat(x[4]));
+ document.getElementById(id).textContent=Math.round(rsi(c));
+ return c[c.length-1];
+}
+async function run(){
+ try{
+  let m=market();
+  let p=await load("m15","15m",m.cut);
+  await load("h4","4h",m.cut);
+  await load("d1","1d",m.cut);
+  document.getElementById("price").textContent="$"+p.toFixed(2);
+  document.getElementById("status").textContent=
+   m.open?"🟢 Market ဖွင့်ထားတယ်":"🔴 Market ပိတ်ထားတယ် - RSI ရပ်ထားတယ်";
+  document.getElementById("time").textContent=
+   "နောက်ဆုံး စစ်: "+new Date().toLocaleTimeString();
+  if(m.open)setTimeout(run,60000);
+ }catch(e){
+  document.getElementById("status").textContent="ဈေး ယူမရဘူး - Refresh လုပ်";
+ }
+}
+run();
+</script>
+</body>
+</html>
